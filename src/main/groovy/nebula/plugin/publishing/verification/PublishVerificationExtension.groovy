@@ -2,11 +2,30 @@ package nebula.plugin.publishing.verification
 
 import org.gradle.api.artifacts.ModuleIdentifier
 import org.gradle.api.internal.artifacts.DefaultModuleIdentifier
+import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.Property
+
+import javax.inject.Inject
 
 class PublishVerificationExtension {
 
     Set<ModuleIdentifier> ignore = new HashSet<>()
     Set<String> ignoreGroups = new HashSet<>()
+
+    private Property<Boolean> localRepositoryVerification
+
+    /** Whether filesystem repository uploads automatically require verification. Defaults to true. */
+    Property<Boolean> getVerifyLocalRepositories() {
+        if (localRepositoryVerification == null) {
+            localRepositoryVerification = objects.property(Boolean).convention(true)
+        }
+        return localRepositoryVerification
+    }
+
+    @Inject
+    protected ObjectFactory getObjects() {
+        throw new UnsupportedOperationException('ObjectFactory is provided by Gradle')
+    }
 
     String ignore(String dependency) {
         String[] split = dependency.split(':')

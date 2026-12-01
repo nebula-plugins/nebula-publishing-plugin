@@ -82,8 +82,7 @@ class PublishVerificationPlugin implements Plugin<Project> {
             }
         }
 
-        project.tasks.withType(PublishToIvyRepository).configureEach { it.dependsOn(':verifyPublicationReport') }
-        project.tasks.withType(PublishToMavenRepository).configureEach { it.dependsOn(':verifyPublicationReport') }
+        configureHooks(project, ':verifyPublicationReport', extension)
 
         project.plugins.withType(JavaBasePlugin) {
             generateStatusSchemeAttribute(project)
@@ -149,7 +148,7 @@ class PublishVerificationPlugin implements Plugin<Project> {
                 }
             })
 
-            configureHooks(project, reportTask)
+            configureHooks(project, reportTask, extension)
         }
     }
 
@@ -179,12 +178,17 @@ class PublishVerificationPlugin implements Plugin<Project> {
         return verificationReportTask
     }
 
-    private void configureHooks(Project project, TaskProvider<VerificationReportTask> reportTask) {
-        project.tasks.withType(PublishToIvyRepository).configureEach { Task task ->
-            task.dependsOn(reportTask)
+    private void configureHooks(Project project, Object reportTask,
+                                PublishVerificationExtension extension) {
+        project.tasks.withType(PublishToIvyRepository).configureEach { PublishToIvyRepository task ->
+            task.dependsOn(project.provider {
+                task.repository.url.scheme == 'file' && !extension.verifyLocalRepositories.get() ? [] : reportTask
+            })
         }
-        project.tasks.withType(PublishToMavenRepository).configureEach { Task task ->
-            task.dependsOn(reportTask)
+        project.tasks.withType(PublishToMavenRepository).configureEach { PublishToMavenRepository task ->
+            task.dependsOn(project.provider {
+                task.repository.url.scheme == 'file' && !extension.verifyLocalRepositories.get() ? [] : reportTask
+            })
         }
     }
 }
