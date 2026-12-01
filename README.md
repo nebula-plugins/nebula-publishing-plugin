@@ -388,6 +388,22 @@ The JFrog Gradle plugin (`com.jfrog.artifactory`) and its publishing tasks are n
 supported. Use Gradle's standard Maven or Ivy publishing tasks to publish to an
 Artifactory repository.
 
+Filesystem Maven and Ivy repository uploads require verification by default. To use
+local publications as test fixtures without automatically running publication verification:
+
+```groovy
+nebulaPublishVerification {
+    verifyLocalRepositories.set(false)
+}
+```
+
+This uses the repository URL's `file` scheme, not its name. Remote repository uploads
+still require verification. Explicit dependencies on `verifyPublicationReport` are
+preserved, and the report can still be requested directly. Maven Local publication
+does not acquire an automatic verification dependency.
+
+The opt-out applies to both the default and experimental isolated-projects publishing paths.
+
 ##### Your dependency has a lower status then your project violation
 
 ###### Explanation
